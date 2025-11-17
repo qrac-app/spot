@@ -1,0 +1,34 @@
+import netlify from "@netlify/vite-plugin-tanstack-start";
+import { wrapVinxiConfigWithSentry } from "@sentry/tanstackstart-react";
+import tailwindcss from "@tailwindcss/vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import viteReact from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+import viteTsConfigPaths from "vite-tsconfig-paths";
+
+const config = defineConfig({
+	plugins: [
+		// this is the plugin that enables path aliases
+		viteTsConfigPaths({
+			projects: ["./tsconfig.json"],
+		}),
+		tailwindcss(),
+		tanstackStart(),
+		netlify(),
+		viteReact(),
+	],
+	resolve: {
+		alias: {
+			cookie: "cookie-es",
+		},
+	},
+});
+
+export default wrapVinxiConfigWithSentry(config, {
+	org: "justin-ling",
+	project: "spot",
+	authToken: process.env.SENTRY_AUTH_TOKEN,
+	// Only print logs for uploading source maps in CI
+	// Set to `true` to suppress logs
+	silent: !process.env.CI,
+});
